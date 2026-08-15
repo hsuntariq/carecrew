@@ -1,0 +1,139 @@
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: ['./index.html', './src/**/*.{js,jsx}'],
+  theme: {
+    // Full breakpoint ladder: 360px phones -> ultrawide desktops.
+    screens: {
+      xs: '380px',
+      sm: '640px',
+      md: '768px',
+      lg: '1024px',
+      xl: '1280px',
+      '2xl': '1536px',
+      '3xl': '1800px',
+    },
+    container: {
+      center: true,
+      padding: {
+        DEFAULT: '1.125rem',
+        xs: '1.25rem',
+        sm: '1.5rem',
+        lg: '2rem',
+        xl: '2.5rem',
+      },
+      screens: {
+        sm: '640px',
+        md: '768px',
+        lg: '1024px',
+        xl: '1220px',
+        '2xl': '1320px',
+        '3xl': '1400px',
+      },
+    },
+    extend: {
+      colors: {
+        // Deep emerald — the brand anchor.
+        emerald: {
+          50: '#EEF6F2',
+          100: '#D6EAE1',
+          200: '#AED6C5',
+          300: '#7FBCA5',
+          400: '#4E9C81',
+          500: '#2C7D63',
+          600: '#1D6350',
+          700: '#154C3E',
+          800: '#0F3A30',
+          900: '#0B2A23',
+          950: '#061A16',
+        },
+        // Warm neutrals.
+        cream: {
+          50: '#FDFBF7',
+          100: '#FAF6EF',
+          200: '#F4EDE1',
+          300: '#EAE0CE',
+          400: '#DCCDB2',
+        },
+        sand: '#E7DCC8',
+        // Subtle gold accent — used sparingly.
+        gold: {
+          200: '#EBD9AC',
+          300: '#DCC17C',
+          400: '#C9A75A',
+          500: '#B08D3F',
+          600: '#8E7031',
+        },
+        charcoal: {
+          400: '#6B7472',
+          500: '#4C5654',
+          600: '#3A4442',
+          700: '#2A3331',
+          800: '#1C2321',
+          900: '#121716',
+        },
+      },
+      fontFamily: {
+        display: ['Fraunces', 'Georgia', 'Cambria', 'serif'],
+        sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+      },
+      // Fluid type — scales continuously instead of jumping at breakpoints.
+      fontSize: {
+        'fluid-xs': ['clamp(0.75rem, 0.73rem + 0.1vw, 0.8125rem)', { lineHeight: '1.5' }],
+        'fluid-sm': ['clamp(0.8125rem, 0.79rem + 0.12vw, 0.875rem)', { lineHeight: '1.6' }],
+        'fluid-base': ['clamp(0.9375rem, 0.91rem + 0.14vw, 1rem)', { lineHeight: '1.7' }],
+        'fluid-lead': ['clamp(1rem, 0.95rem + 0.3vw, 1.1875rem)', { lineHeight: '1.65' }],
+        'fluid-h4': ['clamp(1.0625rem, 1rem + 0.3vw, 1.25rem)', { lineHeight: '1.4' }],
+        'fluid-h3': ['clamp(1.25rem, 1.13rem + 0.55vw, 1.625rem)', { lineHeight: '1.3' }],
+        'fluid-h2': ['clamp(1.75rem, 1.35rem + 1.8vw, 3rem)', { lineHeight: '1.12', letterSpacing: '-0.02em' }],
+        'fluid-h1': ['clamp(2.125rem, 1.4rem + 3.2vw, 4rem)', { lineHeight: '1.06', letterSpacing: '-0.025em' }],
+        'fluid-stat': ['clamp(1.875rem, 1.4rem + 2.1vw, 3.25rem)', { lineHeight: '1', letterSpacing: '-0.03em' }],
+      },
+      spacing: {
+        section: 'clamp(3.5rem, 2.2rem + 5.5vw, 7.5rem)',
+        gutter: 'clamp(1.125rem, 0.8rem + 1.6vw, 2.5rem)',
+      },
+      borderRadius: {
+        card: '20px',
+        panel: '28px',
+        pill: '999px',
+      },
+      boxShadow: {
+        soft: '0 1px 2px rgba(11, 42, 35, 0.04), 0 8px 24px -12px rgba(11, 42, 35, 0.12)',
+        lift: '0 2px 4px rgba(11, 42, 35, 0.04), 0 24px 48px -20px rgba(11, 42, 35, 0.24)',
+        glass: '0 1px 0 rgba(255,255,255,0.6) inset, 0 8px 32px -12px rgba(11, 42, 35, 0.18)',
+        ring: '0 0 0 1px rgba(15, 58, 48, 0.08)',
+      },
+      backgroundImage: {
+        'grain': "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E\")",
+      },
+      keyframes: {
+        'pulse-ring': {
+          '0%': { transform: 'scale(0.9)', opacity: '0.55' },
+          '70%': { transform: 'scale(1.6)', opacity: '0' },
+          '100%': { transform: 'scale(1.6)', opacity: '0' },
+        },
+        'marquee': {
+          from: { transform: 'translateX(0)' },
+          to: { transform: 'translateX(-50%)' },
+        },
+        'shimmer': {
+          '100%': { transform: 'translateX(100%)' },
+        },
+        'float-slow': {
+          '0%, 100%': { transform: 'translateY(0)' },
+          '50%': { transform: 'translateY(-10px)' },
+        },
+      },
+      animation: {
+        'pulse-ring': 'pulse-ring 2.4s cubic-bezier(0.24, 0, 0.38, 1) infinite',
+        marquee: 'marquee 38s linear infinite',
+        shimmer: 'shimmer 1.8s infinite',
+        'float-slow': 'float-slow 7s ease-in-out infinite',
+      },
+      transitionTimingFunction: {
+        premium: 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+  plugins: [],
+};
