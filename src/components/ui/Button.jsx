@@ -29,7 +29,7 @@ const variants = {
   ghostLight: 'bg-transparent text-cream-100/85 hover:bg-cream-50/10 hover:text-cream-50',
   onDark:
     'border border-cream-50/25 bg-cream-50/[0.08] text-cream-50 backdrop-blur-sm hover:border-cream-50/50 hover:bg-cream-50/[0.16]',
-  whatsapp: 'bg-[#1FA855] text-white shadow-soft hover:bg-[#188A45] hover:shadow-lift',
+  whatsapp: 'bg-whatsapp text-white shadow-soft hover:brightness-95 hover:shadow-lift',
 };
 
 const sizes = {

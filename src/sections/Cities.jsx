@@ -4,6 +4,7 @@ import { cities } from '../data/cities';
 import { useUI } from '../context/UIProvider';
 import { usePrefersReducedMotion } from '../hooks';
 import { whatsappMessages } from '../config/business';
+import { siteCopy } from '../data/copy';
 import { openWhatsApp } from '../utils/whatsapp';
 import { SectionHeading } from '../components/ui/SectionHeading';
 import { Button } from '../components/ui/Button';
@@ -16,15 +17,16 @@ import { RevealGroup, RevealItem, Reveal } from '../components/ui/Reveal';
  */
 export function Cities() {
   const { openBooking } = useUI();
+  const copy = siteCopy.cities;
 
   return (
     <section id="cities" className="section-padding bg-cream-50" aria-labelledby="cities-heading">
       <div className="container">
         <SectionHeading
           id="cities-heading"
-          eyebrow="Coverage"
-          title="Serving families across Pakistan"
-          description="Staff available in the main residential areas of four major cities — with more being added."
+          eyebrow={copy.eyebrow}
+          title={copy.title}
+          description={copy.description}
         />
 
         <RevealGroup
@@ -38,15 +40,15 @@ export function Cities() {
 
         <Reveal delay={0.1} className="mt-10 text-center">
           <p className="text-fluid-base text-charcoal-500">
-            Outside these cities?{' '}
+            {copy.outsidePrefix}{' '}
             <button
               type="button"
               onClick={() => openWhatsApp(whatsappMessages.general)}
               className="font-semibold text-emerald-700 underline decoration-emerald-700/30 underline-offset-4 transition-colors hover:text-emerald-900 hover:decoration-emerald-900"
             >
-              Message us anyway
+              {copy.outsideLink}
             </button>{' '}
-            — we may still be able to help.
+            {copy.outsideSuffix}
           </p>
         </Reveal>
       </div>
@@ -97,7 +99,7 @@ function CityCard({ city, onBook }) {
         <div className="mt-6 flex-1" />
 
         <Button variant="ghost" size="sm" className="-ml-2 self-start" icon={ArrowRight} onClick={onBook}>
-          Find Staff in {city.name}
+          {siteCopy.cities.cardCtaPrefix} {city.name}
         </Button>
       </motion.article>
     </RevealItem>

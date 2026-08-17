@@ -2,13 +2,18 @@
  * ─────────────────────────────────────────────────────────────
  *  CARE CREW MAID — CENTRAL BUSINESS CONFIGURATION
  * ─────────────────────────────────────────────────────────────
- *  This is the ONLY file you need to edit to change contact
- *  details, hours, stats or social links across the whole site.
- *  Nothing below is hardcoded anywhere else in the components.
+ *  Contact details, hours, stats and social links for the whole
+ *  site. Nothing below is hardcoded anywhere else.
+ *
+ *  These are the DEFAULTS. Once Firebase is connected, the admin
+ *  panel (Settings → Business) becomes the source of truth and
+ *  `applyBusiness()` swaps these values in at boot.
  * ─────────────────────────────────────────────────────────────
  */
 
-export const businessConfig = {
+import { deepMerge } from '../utils/deepMerge';
+
+export const defaultBusinessConfig = {
   name: 'Care Crew Maid',
   shortName: 'Care Crew',
   tagline: 'Reliable domestic staff, matched to your needs.',
@@ -34,8 +39,7 @@ export const businessConfig = {
   supportNote: 'WhatsApp enquiries answered 7 days a week',
 
   // ── Location ──────────────────────────────────────────────
-  // Used for LocalBusiness structured data. Update when you have
-  // a public office address you want listed.
+  // Used for LocalBusiness structured data.
   address: {
     street: '',
     locality: 'Islamabad',
@@ -45,7 +49,6 @@ export const businessConfig = {
   },
 
   // ── Web ───────────────────────────────────────────────────
-  // Replace with your live domain before launch.
   siteUrl: 'https://carecrewmaid.com',
 
   social: {
@@ -56,8 +59,8 @@ export const businessConfig = {
   },
 
   // ── Headline statistics ───────────────────────────────────
-  // These are PLACEHOLDERS. Replace with your real numbers before
-  // launch, or delete any entry you cannot substantiate.
+  // Replace with your real numbers, or delete any entry you
+  // cannot substantiate.
   stats: [
     { value: 500, suffix: '+', label: 'Families Served' },
     { value: 1000, suffix: '+', label: 'Successful Placements' },
@@ -66,17 +69,61 @@ export const businessConfig = {
   ],
 };
 
-/** Default WhatsApp opener used by generic "WhatsApp Us" buttons. */
-export const whatsappMessages = {
+/**
+ * WhatsApp opener templates.
+ * `{service}`, `{name}`, `{role}` and `{city}` are substituted at
+ * send time, which keeps them editable as plain strings in the CMS.
+ */
+export const defaultWhatsappTemplates = {
   general:
     'Assalamualaikum, I am interested in hiring a maid through Care Crew Maid. I would like to know more about your services.',
-  service: (serviceName) =>
-    `Assalamualaikum, I am interested in your ${serviceName} service. Please share the available options.`,
-  staff: (staffName, role) =>
-    `Assalamualaikum, I saw the profile of ${staffName} (${role}) on your website. Is this person available?`,
-  city: (cityName) =>
-    `Assalamualaikum, I am looking for domestic staff in ${cityName}. Please share the available options.`,
+  service:
+    'Assalamualaikum, I am interested in your {service} service. Please share the available options.',
+  staff:
+    'Assalamualaikum, I saw the profile of {name} ({role}) on your website. Is this person available?',
+  city: 'Assalamualaikum, I am looking for domestic staff in {city}. Please share the available options.',
   callback: 'Assalamualaikum, I would like to request a callback from the Care Crew team.',
 };
+
+const fill = (template, values) =>
+  String(template || '').replace(/\{(\w+)\}/g, (match, key) =>
+    values[key] === undefined ? match : values[key]
+  );
+
+/* ── Live bindings ─────────────────────────────────────────── */
+
+export let businessConfig = defaultBusinessConfig;
+export let whatsappTemplates = defaultWhatsappTemplates;
+
+/**
+ * Kept as a function-bearing object so every existing call site
+ * (`whatsappMessages.service(name)`) keeps working unchanged.
+ */
+export let whatsappMessages = buildMessages(defaultWhatsappTemplates);
+
+function buildMessages(templates) {
+  return {
+    general: templates.general,
+    callback: templates.callback,
+    service: (serviceName) => fill(templates.service, { service: serviceName }),
+    staff: (staffName, role) => fill(templates.staff, { name: staffName, role }),
+    city: (cityName) => fill(templates.city, { city: cityName }),
+  };
+}
+
+/** Applies the business record stored in Firestore. */
+export function applyBusiness(stored) {
+  businessConfig = stored ? deepMerge(defaultBusinessConfig, stored) : defaultBusinessConfig;
+  return businessConfig;
+}
+
+/** Applies the WhatsApp message templates stored in Firestore. */
+export function applyWhatsappTemplates(stored) {
+  whatsappTemplates = stored
+    ? { ...defaultWhatsappTemplates, ...stored }
+    : defaultWhatsappTemplates;
+  whatsappMessages = buildMessages(whatsappTemplates);
+  return whatsappTemplates;
+}
 
 export default businessConfig;

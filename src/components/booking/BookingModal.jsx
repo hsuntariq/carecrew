@@ -131,7 +131,10 @@ export function BookingModal() {
     }
 
     setResult({ reference: response.reference });
-    toast('Request received — we will be in touch shortly.', 'success');
+    toast(
+      response.warning || 'Request received — we will be in touch shortly.',
+      response.warning ? 'info' : 'success'
+    );
   }, [data, sameAsPhone, serviceName, toast, totalSteps]);
 
   const copyReference = useCallback(async () => {

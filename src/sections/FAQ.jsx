@@ -1,6 +1,7 @@
 import { MessageCircle, ArrowRight } from 'lucide-react';
 import { faqs } from '../data/faqs';
 import { whatsappMessages } from '../config/business';
+import { siteCopy } from '../data/copy';
 import { openWhatsApp } from '../utils/whatsapp';
 import { useUI } from '../context/UIProvider';
 import { SectionHeading } from '../components/ui/SectionHeading';
@@ -10,6 +11,7 @@ import { Reveal } from '../components/ui/Reveal';
 
 export function FAQ() {
   const { openBooking } = useUI();
+  const copy = siteCopy.faq;
 
   return (
     <section id="faqs" className="section-padding bg-cream-100" aria-labelledby="faq-heading">
@@ -21,19 +23,15 @@ export function FAQ() {
               <SectionHeading
                 id="faq-heading"
                 align="left"
-                eyebrow="Questions"
-                title="Answers before you ask"
-                description="The things families most often want to know before hiring domestic help."
+                eyebrow={copy.eyebrow}
+                title={copy.title}
+                description={copy.description}
                 className="max-w-none"
               />
 
               <Reveal delay={0.15} className="mt-7 rounded-card border border-emerald-900/[0.07] bg-cream-50 p-5">
-                <p className="text-fluid-sm font-semibold text-emerald-900">
-                  Still have a question?
-                </p>
-                <p className="mt-1.5 text-fluid-sm text-charcoal-500">
-                  Message us on WhatsApp — we usually reply the same day.
-                </p>
+                <p className="text-fluid-sm font-semibold text-emerald-900">{copy.helpTitle}</p>
+                <p className="mt-1.5 text-fluid-sm text-charcoal-500">{copy.helpText}</p>
                 <div className="mt-4 flex flex-col gap-2.5 xs:flex-row lg:flex-col xl:flex-row">
                   <Button
                     size="sm"
@@ -42,10 +40,10 @@ export function FAQ() {
                     iconPosition="left"
                     onClick={() => openWhatsApp(whatsappMessages.general)}
                   >
-                    WhatsApp Us
+                    {copy.ctaWhatsapp}
                   </Button>
                   <Button size="sm" variant="outline" icon={ArrowRight} onClick={() => openBooking()}>
-                    Book a Maid
+                    {copy.ctaBook}
                   </Button>
                 </div>
               </Reveal>
@@ -55,7 +53,9 @@ export function FAQ() {
           {/* ── Accordion ──────────────────────────────── */}
           <Reveal delay={0.1} className="lg:col-span-8">
             <div className="rounded-panel border border-emerald-900/[0.07] bg-cream-50 px-5 shadow-soft sm:px-8">
-              <Accordion items={faqs} defaultOpen="f1" />
+              {/* Open the first question by id — the list is CMS-managed,
+                  so a hardcoded id would stop matching. */}
+              <Accordion items={faqs} defaultOpen={faqs[0]?.id} />
             </div>
           </Reveal>
         </div>

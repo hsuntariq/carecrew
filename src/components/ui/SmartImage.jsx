@@ -6,6 +6,10 @@ import { cn } from '../../utils/cn';
  * fallback. If a photo fails to load — offline, blocked host, or a URL
  * the owner has not replaced yet — the layout holds its shape and shows
  * a brand-toned panel instead of a broken-image icon.
+ *
+ * `fetchpriority` is spelled lowercase deliberately: React 18 only maps
+ * the camelCase form from 19 onwards, and would drop it with a console
+ * warning rather than write the attribute.
  */
 export function SmartImage({
   src,
@@ -51,7 +55,7 @@ export function SmartImage({
           sizes={sizes}
           loading={priority ? 'eager' : 'lazy'}
           decoding={priority ? 'sync' : 'async'}
-          fetchPriority={priority ? 'high' : 'auto'}
+          fetchpriority={priority ? 'high' : 'auto'}
           onLoad={handleLoad}
           onError={handleError}
           className={cn(

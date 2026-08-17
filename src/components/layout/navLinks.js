@@ -1,15 +1,30 @@
-/** Single source of truth for navigation + scroll-spy section ids. */
-export const navLinks = [
+import { isSectionVisible } from '../../config/settings';
+
+/**
+ * Single source of truth for navigation + scroll-spy section ids.
+ * `settingsKey` ties a link to the section toggle in the admin panel so
+ * hiding a section also removes its nav entry — a link that scrolls
+ * nowhere is worse than no link.
+ */
+const allNavLinks = [
   { id: 'home', label: 'Home' },
-  { id: 'services', label: 'Services' },
-  { id: 'how-it-works', label: 'How It Works' },
-  { id: 'about', label: 'About Us' },
-  { id: 'why-us', label: 'Why Choose Us' },
-  { id: 'faqs', label: 'FAQs' },
-  { id: 'contact', label: 'Contact' },
+  { id: 'services', label: 'Services', settingsKey: 'services' },
+  { id: 'how-it-works', label: 'How It Works', settingsKey: 'howItWorks' },
+  { id: 'about', label: 'About Us', settingsKey: 'about' },
+  { id: 'why-us', label: 'Why Choose Us', settingsKey: 'whyUs' },
+  { id: 'faqs', label: 'FAQs', settingsKey: 'faqs' },
+  { id: 'contact', label: 'Contact', settingsKey: 'contact' },
 ];
 
-export const navSectionIds = navLinks.map((link) => link.id);
+/** Getter rather than a constant — section visibility is set at runtime. */
+export const getNavLinks = () =>
+  allNavLinks.filter((link) => !link.settingsKey || isSectionVisible(link.settingsKey));
+
+export const navLinks = allNavLinks;
+
+export const getNavSectionIds = () => getNavLinks().map((link) => link.id);
+
+export const navSectionIds = allNavLinks.map((link) => link.id);
 
 /** Smoothly scrolls to a section, accounting for the sticky navbar. */
 export function scrollToSection(id) {

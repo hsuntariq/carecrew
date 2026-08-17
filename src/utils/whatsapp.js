@@ -5,9 +5,10 @@ import { businessConfig, whatsappMessages } from '../config/business';
  * Everything WhatsApp-related on the site goes through here so the
  * number only ever lives in one place (config/business.js).
  */
-export function buildWhatsAppUrl(message = whatsappMessages.general) {
+export function buildWhatsAppUrl(message) {
+  const text = message ?? whatsappMessages.general;
   const number = String(businessConfig.whatsapp).replace(/\D/g, '');
-  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+  return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
 }
 
 /** Opens WhatsApp in a new tab. Safe against reverse-tabnabbing. */
@@ -16,11 +17,32 @@ export function openWhatsApp(message) {
   window.open(url, '_blank', 'noopener,noreferrer');
 }
 
+/* ── Contact hrefs ───────────────────────────────────────────
+   These are `let` bindings rather than constants because the phone
+   number and email can be changed from the admin panel after the
+   module has already been evaluated. `refreshContactLinks()` is
+   called once content hydration finishes.
+   ──────────────────────────────────────────────────────────── */
+
 /** tel: link for "Call Now" buttons. */
-export const telHref = `tel:${String(businessConfig.phoneDial).replace(/[^\d+]/g, '')}`;
+export let telHref = buildTelHref();
 
 /** mailto: link for the contact section. */
-export const mailHref = `mailto:${businessConfig.email}`;
+export let mailHref = buildMailHref();
+
+function buildTelHref() {
+  return `tel:${String(businessConfig.phoneDial || '').replace(/[^\d+]/g, '')}`;
+}
+
+function buildMailHref() {
+  return `mailto:${businessConfig.email || ''}`;
+}
+
+/** Recomputes the hrefs after the business config changes. */
+export function refreshContactLinks() {
+  telHref = buildTelHref();
+  mailHref = buildMailHref();
+}
 
 /**
  * Turns a completed booking into a readable WhatsApp message so the
@@ -28,7 +50,7 @@ export const mailHref = `mailto:${businessConfig.email}`;
  */
 export function bookingToWhatsAppMessage(data) {
   const lines = [
-    'Assalamualaikum, I would like to request domestic staff through Care Crew Maid.',
+    `Assalamualaikum, I would like to request domestic staff through ${businessConfig.name}.`,
     '',
     `*Service:* ${data.serviceName || '—'}`,
     `*Arrangement:* ${[data.commitment, data.residency].filter(Boolean).join(', ') || '—'}`,

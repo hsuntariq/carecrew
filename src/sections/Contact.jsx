@@ -2,6 +2,7 @@ import { Phone, MessageCircle, Mail, MapPin, Clock, PhoneCall, ArrowUpRight } fr
 import { businessConfig, whatsappMessages } from '../config/business';
 import { telHref, mailHref, buildWhatsAppUrl } from '../utils/whatsapp';
 import { cities } from '../data/cities';
+import { siteCopy } from '../data/copy';
 import { useUI } from '../context/UIProvider';
 import { SectionHeading } from '../components/ui/SectionHeading';
 import { Button } from '../components/ui/Button';
@@ -10,18 +11,19 @@ import { Reveal, RevealGroup, RevealItem } from '../components/ui/Reveal';
 /** Contact details + the three ways to reach the team. */
 export function Contact() {
   const { openCallback, openBooking } = useUI();
+  const copy = siteCopy.contact;
 
   const channels = [
     {
       icon: Phone,
-      label: 'Call us',
+      label: copy.callLabel,
       value: businessConfig.phone,
       href: telHref,
-      note: businessConfig.hours[0].time,
+      note: businessConfig.hours?.[0]?.time,
     },
     {
       icon: MessageCircle,
-      label: 'WhatsApp',
+      label: copy.whatsappLabel,
       value: businessConfig.phone,
       href: buildWhatsAppUrl(whatsappMessages.general),
       external: true,
@@ -30,10 +32,10 @@ export function Contact() {
     },
     {
       icon: Mail,
-      label: 'Email',
+      label: copy.emailLabel,
       value: businessConfig.email,
       href: mailHref,
-      note: 'Replies within one working day',
+      note: copy.emailNote,
     },
   ];
 
@@ -42,9 +44,9 @@ export function Contact() {
       <div className="container">
         <SectionHeading
           id="contact-heading"
-          eyebrow="Get in touch"
-          title="Talk to the Care Crew team"
-          description="Whichever way suits you — a call, a WhatsApp message, or let us call you back."
+          eyebrow={copy.eyebrow}
+          title={copy.title}
+          description={copy.description}
         />
 
         {/* ── Channels ─────────────────────────────────── */}
@@ -61,7 +63,7 @@ export function Contact() {
                   <span
                     className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl transition-colors duration-500 ease-premium ${
                       channel.accent
-                        ? 'bg-[#1FA855]/10 text-[#1FA855] group-hover:bg-[#1FA855] group-hover:text-white'
+                        ? 'bg-whatsapp/10 text-whatsapp group-hover:bg-whatsapp group-hover:text-white'
                         : 'bg-emerald-700/[0.07] text-emerald-700 group-hover:bg-emerald-700 group-hover:text-cream-50'
                     }`}
                   >
@@ -91,10 +93,10 @@ export function Contact() {
             <div>
               <h3 className="flex items-center gap-2.5 text-fluid-h4 font-semibold">
                 <Clock className="h-[18px] w-[18px] text-emerald-700" aria-hidden="true" />
-                Working hours
+                {copy.hoursTitle}
               </h3>
               <ul className="mt-3.5 space-y-2">
-                {businessConfig.hours.map((slot) => (
+                {(businessConfig.hours || []).map((slot) => (
                   <li key={slot.days} className="flex flex-wrap justify-between gap-x-4 gap-y-0.5 text-fluid-sm">
                     <span className="text-charcoal-500">{slot.days}</span>
                     <span className="font-semibold text-emerald-900">{slot.time}</span>
@@ -107,7 +109,7 @@ export function Contact() {
             <div>
               <h3 className="flex items-center gap-2.5 text-fluid-h4 font-semibold">
                 <MapPin className="h-[18px] w-[18px] text-emerald-700" aria-hidden="true" />
-                Service areas
+                {copy.areasTitle}
               </h3>
               <ul className="mt-3.5 flex flex-wrap gap-2">
                 {cities.map((city) => (
@@ -119,17 +121,12 @@ export function Contact() {
                   </li>
                 ))}
               </ul>
-              <p className="mt-3 text-fluid-xs text-charcoal-400">
-                Plus surrounding residential areas — ask about yours.
-              </p>
+              <p className="mt-3 text-fluid-xs text-charcoal-400">{copy.areasNote}</p>
             </div>
 
             <div className="rounded-card bg-emerald-900 p-5">
-              <h3 className="text-fluid-h4 font-semibold text-cream-50">Prefer we call you?</h3>
-              <p className="mt-2 text-fluid-sm text-cream-200/70">
-                Leave your number and a good time. No sales calls — just a conversation about what
-                you need.
-              </p>
+              <h3 className="text-fluid-h4 font-semibold text-cream-50">{copy.callbackTitle}</h3>
+              <p className="mt-2 text-fluid-sm text-cream-200/70">{copy.callbackText}</p>
               <div className="mt-5 space-y-2.5">
                 <Button
                   variant="gold"
@@ -138,10 +135,10 @@ export function Contact() {
                   iconPosition="left"
                   onClick={openCallback}
                 >
-                  Request a Callback
+                  {copy.callbackCta}
                 </Button>
                 <Button variant="onDark" fullWidth onClick={() => openBooking()}>
-                  Book a Maid
+                  {copy.bookCta}
                 </Button>
               </div>
             </div>

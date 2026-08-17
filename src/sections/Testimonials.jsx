@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Quote } from 'lucide-react';
 import { testimonials } from '../data/testimonials';
+import { siteCopy } from '../data/copy';
 import { usePrefersReducedMotion } from '../hooks';
 import { SectionHeading } from '../components/ui/SectionHeading';
 import { Avatar } from '../components/ui/Avatar';
@@ -68,6 +69,10 @@ export function Testimonials() {
 
   const active = testimonials[index];
 
+  // Every testimonial can be unpublished from the admin panel — render
+  // nothing rather than crashing on an empty carousel.
+  if (!active) return null;
+
   return (
     <section
       id="testimonials"
@@ -77,9 +82,9 @@ export function Testimonials() {
       <div className="container">
         <SectionHeading
           id="testimonials-heading"
-          eyebrow="Customer stories"
-          title="What families tell us afterwards"
-          description="Placeholder reviews shown while we collect and publish verified customer feedback."
+          eyebrow={siteCopy.testimonials.eyebrow}
+          title={siteCopy.testimonials.title}
+          description={siteCopy.testimonials.description}
         />
 
         <Reveal delay={0.1} className="mx-auto mt-12 max-w-3xl lg:mt-16">

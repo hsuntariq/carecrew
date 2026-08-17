@@ -1,4 +1,5 @@
 import { UIProvider } from './context/UIProvider';
+import { settings, isSectionVisible } from './config/settings';
 
 import { Preloader } from './components/layout/Preloader';
 import { CustomCursor } from './components/layout/CustomCursor';
@@ -37,34 +38,38 @@ import { Toasts } from './components/ui/Toasts';
  * before the heavier verification detail.
  */
 export default function App() {
+  // Section order is fixed by the conversion argument above; only
+  // visibility is configurable, from the admin panel's Settings page.
+  const features = settings.features || {};
+
   return (
     <UIProvider>
-      <Preloader />
-      <CustomCursor />
+      {features.preloader !== false && <Preloader />}
+      {features.customCursor !== false && <CustomCursor />}
 
       <Navbar />
 
       <main id="main">
         <Hero />
-        <TrustBar />
-        <Services />
-        <HowItWorks />
-        <About />
-        <WhyChooseUs />
-        <Staff />
-        <TrustVerification />
-        <Testimonials />
-        <Cities />
-        <FAQ />
-        <CTABand />
-        <Contact />
+        {isSectionVisible('trustBar') && <TrustBar />}
+        {isSectionVisible('services') && <Services />}
+        {isSectionVisible('howItWorks') && <HowItWorks />}
+        {isSectionVisible('about') && <About />}
+        {isSectionVisible('whyUs') && <WhyChooseUs />}
+        {isSectionVisible('staff') && <Staff />}
+        {isSectionVisible('trust') && <TrustVerification />}
+        {isSectionVisible('testimonials') && <Testimonials />}
+        {isSectionVisible('cities') && <Cities />}
+        {isSectionVisible('faqs') && <FAQ />}
+        {isSectionVisible('ctaBand') && <CTABand />}
+        {isSectionVisible('contact') && <Contact />}
       </main>
 
       <Footer />
 
       {/* Persistent conversion affordances */}
-      <FloatingWhatsApp />
-      <MobileActionBar />
+      {features.floatingWhatsApp !== false && <FloatingWhatsApp />}
+      {features.mobileActionBar !== false && <MobileActionBar />}
 
       {/* Dialogs — mounted once, controlled through UIProvider */}
       <BookingModal />
@@ -72,8 +77,8 @@ export default function App() {
       <StaffModal />
       <CallbackModal />
       <LegalModal />
-      <WelcomePopup />
-      <ExitIntentPopup />
+      {settings.popups?.welcome?.enabled !== false && <WelcomePopup />}
+      {settings.popups?.exitIntent?.enabled !== false && <ExitIntentPopup />}
       <Toasts />
     </UIProvider>
   );

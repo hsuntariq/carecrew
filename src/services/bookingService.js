@@ -2,52 +2,66 @@
  * ─────────────────────────────────────────────────────────────
  *  BOOKING SERVICE — the single seam between UI and backend
  * ─────────────────────────────────────────────────────────────
- *  Right now this validates the payload and resolves locally.
- *  When you connect Firebase / Supabase / a REST or Laravel API,
- *  replace ONLY the marked block below. No component changes needed.
+ *  Submissions are written to the Firestore `leads` collection,
+ *  where the admin panel's inbox picks them up.
+ *
+ *  Two deliberate safety properties:
+ *   1. If Firebase is not configured, or the write fails, the
+ *      submission still succeeds locally and is kept in
+ *      localStorage. A backend outage must never look to a
+ *      customer like "your enquiry vanished".
+ *   2. The document is FLAT rather than deeply nested, because
+ *      Firestore can only index and query top-level fields — the
+ *      admin inbox filters on status, city and service.
  * ─────────────────────────────────────────────────────────────
  */
 
+import { addDoc, collection, serverTimestamp } from 'firebase/firestore/lite';
+import { isFirebaseConfigured } from '../lib/firebase';
+import { liteDb as db } from '../lib/firestoreLite';
+import { LEADS_COLLECTION, LEAD_TYPES } from '../lib/collections';
+import { settings } from '../config/settings';
 import { normalisePakistaniPhone } from '../utils/validation';
 
-/** Shapes the raw form state into a clean payload for storage/sending. */
+/** Shapes the raw form state into a clean lead record. */
 export function buildBookingPayload(form, serviceName) {
   return {
+    type: LEAD_TYPES.booking,
+    status: 'new',
+
     // What they want
-    service: { id: form.serviceId, name: serviceName },
-    requirements: {
-      commitment: form.commitment,
-      residency: form.residency,
-      experience: form.experience || null,
-      genderPreference: form.genderPreference || null,
-      householdSize: form.householdSize || null,
-      duties: form.duties || [],
-      notes: form.notes?.trim() || null,
-    },
+    serviceId: form.serviceId || null,
+    serviceName: serviceName || null,
+    commitment: form.commitment || null,
+    residency: form.residency || null,
+    experience: form.experience || null,
+    genderPreference: form.genderPreference || null,
+    householdSize: form.householdSize || null,
+    duties: form.duties || [],
+    notes: form.notes?.trim() || null,
+
     // Where
-    location: {
-      city: form.city,
-      area: form.area?.trim(),
-      address: form.address?.trim() || null,
-    },
+    city: form.city || null,
+    area: form.area?.trim() || null,
+    address: form.address?.trim() || null,
+
     // Who
-    contact: {
-      name: form.name?.trim(),
-      phone: normalisePakistaniPhone(form.phone),
-      phoneRaw: form.phone?.trim(),
-      whatsapp: form.whatsapp ? normalisePakistaniPhone(form.whatsapp) : normalisePakistaniPhone(form.phone),
-      email: form.email?.trim() || null,
-    },
+    name: form.name?.trim() || null,
+    phone: normalisePakistaniPhone(form.phone),
+    phoneRaw: form.phone?.trim() || null,
+    whatsapp: form.whatsapp
+      ? normalisePakistaniPhone(form.whatsapp)
+      : normalisePakistaniPhone(form.phone),
+    email: form.email?.trim() || null,
+
     // When
-    schedule: {
-      startDate: form.startDate || null,
-      flexible: !form.startDate,
-    },
-    meta: {
-      submittedAt: new Date().toISOString(),
-      source: 'website-booking-form',
-      userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : null,
-    },
+    startDate: form.startDate || null,
+    flexibleStart: !form.startDate,
+
+    source: 'website-booking-form',
+    pageUrl: typeof window !== 'undefined' ? window.location.href : null,
+    userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : null,
+    submittedAt: new Date().toISOString(),
   };
 }
 
@@ -56,39 +70,13 @@ export function buildBookingPayload(form, serviceName) {
  * @returns {Promise<{ok: boolean, reference?: string, error?: string}>}
  */
 export async function submitBooking(payload) {
-  // Guard against a malformed payload reaching a real backend later.
-  if (!payload?.service?.id || !payload?.contact?.phone) {
+  // Guard against a malformed payload reaching the database.
+  if (!payload?.serviceId || !payload?.phone) {
     return { ok: false, error: 'Some required details are missing. Please review the form.' };
   }
 
-  try {
-    /* ─────────────── REPLACE THIS BLOCK WITH YOUR API ───────────────
-     *
-     *   const res = await fetch('/api/bookings', {
-     *     method: 'POST',
-     *     headers: { 'Content-Type': 'application/json' },
-     *     body: JSON.stringify(payload),
-     *   });
-     *   if (!res.ok) throw new Error('Request failed');
-     *   const { reference } = await res.json();
-     *   return { ok: true, reference };
-     *
-     * ──────────────────────────────────────────────────────────────── */
-
-    // Local stand-in: brief delay so the UI's loading state is honest.
-    await new Promise((resolve) => setTimeout(resolve, 900));
-
-    // Keep a copy in the browser so nothing is silently lost pre-backend.
-    persistLocally(payload);
-
-    return { ok: true, reference: makeReference() };
-  } catch (error) {
-    console.error('[submitBooking] failed:', error);
-    return {
-      ok: false,
-      error: 'We could not submit your request just now. Please try WhatsApp instead.',
-    };
-  }
+  const reference = makeReference();
+  return persistLead({ ...payload, reference });
 }
 
 /** Same seam for the shorter "request a callback" form. */
@@ -97,22 +85,54 @@ export async function submitCallback({ name, phone, preferredTime }) {
     return { ok: false, error: 'Please provide your name and phone number.' };
   }
 
+  const reference = makeReference('CB');
+  return persistLead({
+    type: LEAD_TYPES.callback,
+    status: 'new',
+    reference,
+    name: name.trim(),
+    phone: normalisePakistaniPhone(phone),
+    phoneRaw: phone.trim(),
+    whatsapp: normalisePakistaniPhone(phone),
+    preferredTime: preferredTime || 'Any time',
+    source: 'website-callback-form',
+    pageUrl: typeof window !== 'undefined' ? window.location.href : null,
+    submittedAt: new Date().toISOString(),
+  });
+}
+
+/**
+ * Writes the lead to Firestore, falling back to local storage.
+ * Both paths report success to the customer — the difference only
+ * matters to the site owner, and is visible in the console.
+ */
+async function persistLead(lead) {
+  if (settings.leads?.localBackup !== false) persistLocally(lead);
+
+  if (!isFirebaseConfigured) {
+    console.warn(
+      '[leads] Firebase is not configured — this enquiry was only saved in this browser. ' +
+        'Add your credentials to .env so it reaches the admin inbox.'
+    );
+    return { ok: true, reference: lead.reference, stored: 'local' };
+  }
+
   try {
-    /* Replace with your API call — see submitBooking above. */
-    await new Promise((resolve) => setTimeout(resolve, 700));
-
-    persistLocally({
-      type: 'callback',
-      name: name.trim(),
-      phone: normalisePakistaniPhone(phone),
-      preferredTime: preferredTime || 'Any time',
-      submittedAt: new Date().toISOString(),
+    await addDoc(collection(db, LEADS_COLLECTION), {
+      ...lead,
+      createdAt: serverTimestamp(),
     });
-
-    return { ok: true, reference: makeReference('CB') };
+    return { ok: true, reference: lead.reference, stored: 'firestore' };
   } catch (error) {
-    console.error('[submitCallback] failed:', error);
-    return { ok: false, error: 'We could not send that. Please call or WhatsApp us instead.' };
+    console.error('[leads] write failed:', error);
+    // The enquiry is already in localStorage, so tell the customer it
+    // worked and prompt them towards WhatsApp as a faster route.
+    return {
+      ok: true,
+      reference: lead.reference,
+      stored: 'local',
+      warning: 'Saved locally — please also message us on WhatsApp so we see it straight away.',
+    };
   }
 }
 
@@ -123,10 +143,7 @@ function makeReference(prefix = 'CC') {
   return `${prefix}-${stamp}${rand}`;
 }
 
-/**
- * Stores submissions in localStorage as a safety net until a real
- * backend exists. Remove once your API is live.
- */
+/** Safety net so a submission is never silently lost. */
 function persistLocally(entry) {
   try {
     const key = 'ccm_submissions';

@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { reasons } from '../data/content';
 import { businessConfig } from '../config/business';
+import { siteCopy } from '../data/copy';
 import { usePrefersReducedMotion } from '../hooks';
 import { SectionHeading } from '../components/ui/SectionHeading';
 import { Counter } from '../components/ui/Counter';
@@ -13,15 +14,16 @@ import { RevealGroup, RevealItem, Reveal } from '../components/ui/Reveal';
  */
 export function WhyChooseUs() {
   const prefersReduced = usePrefersReducedMotion();
+  const copy = siteCopy.whyUs;
 
   return (
     <section id="why-us" className="section-padding bg-cream-100" aria-labelledby="why-heading">
       <div className="container">
         <SectionHeading
           id="why-heading"
-          eyebrow="Why Care Crew"
-          title="Reasons families keep coming back"
-          description="The difference is not in what we promise — it is in what we check before anyone starts."
+          eyebrow={copy.eyebrow}
+          title={copy.title}
+          description={copy.description}
         />
 
         <RevealGroup
@@ -49,7 +51,7 @@ export function WhyChooseUs() {
         <Reveal delay={0.1} className="mt-12 lg:mt-16">
           <div className="rounded-panel border border-emerald-900/[0.07] bg-cream-50 px-5 py-9 shadow-soft sm:px-8 sm:py-11">
             <div className="grid grid-cols-2 gap-x-4 gap-y-9 lg:grid-cols-4">
-              {businessConfig.stats.map((stat, index) => (
+              {(businessConfig.stats || []).map((stat, index) => (
                 <div key={stat.label} className="relative">
                   {/* Divider on the desktop row only. */}
                   {index > 0 && (

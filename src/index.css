@@ -10,6 +10,58 @@
     --nav-height: 72px;
     /* Height of the mobile action bar, so content never hides behind it. */
     --mobile-bar: 68px;
+
+    /* ── THEME TOKENS ────────────────────────────────────────
+       These are the DEFAULTS. The admin theme manager overwrites
+       them at runtime via src/theme/applyTheme.js, which restyles
+       the whole site without a rebuild.
+
+       Colours are stored as "R G B" channel triples so Tailwind's
+       opacity modifiers (bg-emerald-900/15) keep working. Keep
+       these in sync with src/theme/tokens.js → defaultRamps.
+       ──────────────────────────────────────────────────────── */
+    --c-emerald-50: 238 246 242;
+    --c-emerald-100: 214 234 225;
+    --c-emerald-200: 174 214 197;
+    --c-emerald-300: 127 188 165;
+    --c-emerald-400: 78 156 129;
+    --c-emerald-500: 44 125 99;
+    --c-emerald-600: 29 99 80;
+    --c-emerald-700: 21 76 62;
+    --c-emerald-800: 15 58 48;
+    --c-emerald-900: 11 42 35;
+    --c-emerald-950: 6 26 22;
+
+    --c-cream-50: 253 251 247;
+    --c-cream-100: 250 246 239;
+    --c-cream-200: 244 237 225;
+    --c-cream-300: 234 224 206;
+    --c-cream-400: 220 205 178;
+
+    --c-gold-200: 235 217 172;
+    --c-gold-300: 220 193 124;
+    --c-gold-400: 201 167 90;
+    --c-gold-500: 176 141 63;
+    --c-gold-600: 142 112 49;
+
+    --c-charcoal-400: 107 116 114;
+    --c-charcoal-500: 76 86 84;
+    --c-charcoal-600: 58 68 66;
+    --c-charcoal-700: 42 51 49;
+    --c-charcoal-800: 28 35 33;
+    --c-charcoal-900: 18 23 22;
+
+    --c-sand: 231 220 200;
+    --c-whatsapp: 31 168 85;
+
+    --font-display: 'Fraunces', Georgia, Cambria, serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+    --radius-card: 20px;
+    --radius-panel: 28px;
+
+    /* 0 disables animation site-wide; 1 is design speed. */
+    --motion-scale: 1;
   }
 
   @media (min-width: 1024px) {
@@ -63,16 +115,18 @@
     height: auto;
   }
 
-  /* Visible, on-brand focus for keyboard users only. */
+  /* Visible, on-brand focus for keyboard users only.
+     Written as raw rgb(var(…)) rather than theme() — theme() would
+     emit the literal `<alpha-value>` placeholder here. */
   :focus-visible {
-    outline: 2px solid theme('colors.emerald.500');
+    outline: 2px solid rgb(var(--c-emerald-500));
     outline-offset: 3px;
     border-radius: 6px;
   }
 
   ::selection {
-    background: theme('colors.emerald.700');
-    color: theme('colors.cream.50');
+    background: rgb(var(--c-emerald-700));
+    color: rgb(var(--c-cream-50));
   }
 
   /* Native date input calendar icon, tinted to the brand. */
@@ -150,7 +204,7 @@
 @layer utilities {
   .scrollbar-slim {
     scrollbar-width: thin;
-    scrollbar-color: theme('colors.emerald.200') transparent;
+    scrollbar-color: rgb(var(--c-emerald-200)) transparent;
   }
   .scrollbar-slim::-webkit-scrollbar {
     width: 8px;
@@ -212,6 +266,21 @@
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   MOTION KILL SWITCH
+   Set from the admin theme manager (Theme → Motion). Framer Motion
+   reads the same flag through usePrefersReducedMotion.
+   ───────────────────────────────────────────────────────────── */
+html[data-motion='off'],
+html[data-motion='off'] *,
+html[data-motion='off'] *::before,
+html[data-motion='off'] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
 }
 
 /* Hide the custom cursor entirely on touch devices. */

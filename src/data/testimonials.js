@@ -3,7 +3,7 @@
  * Replace with real, permitted reviews before launch. Keep the same
  * shape and the carousel will pick them up automatically.
  */
-export const testimonials = [
+export const defaultTestimonials = [
   {
     id: 't1',
     quote:
@@ -58,6 +58,19 @@ export const testimonials = [
     service: 'Part-Time Maid',
     rating: 4,
   },
-];
+].map((item, index) => ({ ...item, published: true, order: index }));
+
+/* ── Live binding ──────────────────────────────────────────── */
+
+export let testimonials = defaultTestimonials;
+
+export function applyTestimonials(stored) {
+  const source = Array.isArray(stored) && stored.length ? stored : defaultTestimonials;
+  testimonials = source
+    .filter((item) => item.published !== false)
+    .slice()
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  return testimonials;
+}
 
 export default testimonials;

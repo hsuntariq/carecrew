@@ -1,4 +1,4 @@
-export const faqs = [
+export const defaultFaqs = [
   {
     id: 'f1',
     question: 'How do I hire a maid through Care Crew?',
@@ -59,6 +59,19 @@ export const faqs = [
     answer:
       'Your city and area, the type of help you need, your preferred timings and start date, and a contact number. For live-in placements we will also discuss accommodation arrangements with you.',
   },
-];
+].map((faq, index) => ({ ...faq, published: true, order: index }));
+
+/* ── Live binding ──────────────────────────────────────────── */
+
+export let faqs = defaultFaqs;
+
+export function applyFaqs(stored) {
+  const source = Array.isArray(stored) && stored.length ? stored : defaultFaqs;
+  faqs = source
+    .filter((faq) => faq.published !== false)
+    .slice()
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  return faqs;
+}
 
 export default faqs;

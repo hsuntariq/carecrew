@@ -4,6 +4,7 @@ import { services } from '../data/services';
 import { useUI } from '../context/UIProvider';
 import { usePrefersReducedMotion } from '../hooks';
 import { whatsappMessages } from '../config/business';
+import { siteCopy } from '../data/copy';
 import { openWhatsApp } from '../utils/whatsapp';
 import { SectionHeading } from '../components/ui/SectionHeading';
 import { SmartImage } from '../components/ui/SmartImage';
@@ -16,15 +17,16 @@ import { RevealGroup, RevealItem, Reveal } from '../components/ui/Reveal';
  */
 export function Services() {
   const { openServiceDetail, openBooking } = useUI();
+  const copy = siteCopy.services;
 
   return (
     <section id="services" className="section-padding relative bg-cream-50" aria-labelledby="services-heading">
       <div className="container">
         <SectionHeading
           id="services-heading"
-          eyebrow="What we provide"
-          title="Domestic staff for every part of running a home"
-          description="From daily household help to specialised care, we match you with staff whose experience actually fits what you need."
+          eyebrow={copy.eyebrow}
+          title={copy.title}
+          description={copy.description}
         />
 
         <RevealGroup
@@ -41,15 +43,12 @@ export function Services() {
           <div className="relative overflow-hidden rounded-panel border border-emerald-900/[0.08] bg-gradient-to-br from-emerald-50 to-cream-100 p-6 sm:p-8">
             <div className="relative flex flex-col items-start gap-5 md:flex-row md:items-center md:justify-between">
               <div className="max-w-xl">
-                <h3 className="text-fluid-h3 font-semibold">Not sure which service you need?</h3>
-                <p className="mt-2 text-fluid-base text-charcoal-500">
-                  Tell us how your household runs and we will suggest the right kind of help — no
-                  obligation to book.
-                </p>
+                <h3 className="text-fluid-h3 font-semibold">{copy.ctaTitle}</h3>
+                <p className="mt-2 text-fluid-base text-charcoal-500">{copy.ctaDescription}</p>
               </div>
               <div className="flex w-full shrink-0 flex-col gap-3 xs:flex-row md:w-auto">
                 <Button icon={ArrowRight} onClick={() => openBooking()}>
-                  Request Staff
+                  {copy.ctaPrimary}
                 </Button>
                 <Button
                   variant="outline"
@@ -57,7 +56,7 @@ export function Services() {
                   iconPosition="left"
                   onClick={() => openWhatsApp(whatsappMessages.general)}
                 >
-                  Talk to Our Team
+                  {copy.ctaSecondary}
                 </Button>
               </div>
             </div>
@@ -118,7 +117,7 @@ function ServiceCard({ service, onOpen }) {
           <p className="mt-2 flex-1 text-fluid-sm text-charcoal-500">{service.summary}</p>
 
           <span className="mt-4 inline-flex items-center gap-1.5 text-fluid-sm font-semibold text-emerald-700">
-            Learn more
+            {siteCopy.services.cardLink}
             <ArrowRight
               className="h-4 w-4 transition-transform duration-300 ease-premium group-hover:translate-x-1"
               aria-hidden="true"

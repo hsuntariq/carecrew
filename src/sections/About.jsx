@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowRight, Quote } from 'lucide-react';
 import { values } from '../data/content';
+import { siteCopy } from '../data/copy';
 import { images } from '../config/images';
 import { useUI } from '../context/UIProvider';
 import { usePrefersReducedMotion } from '../hooks';
@@ -15,6 +16,7 @@ export function About() {
   const ref = useRef(null);
   const prefersReduced = usePrefersReducedMotion();
   const { openBooking } = useUI();
+  const copy = siteCopy.about;
 
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
   const y = useTransform(scrollYProgress, [0, 1], ['-4%', prefersReduced ? '-4%' : '8%']);
@@ -63,8 +65,10 @@ export function About() {
               delay={0.25}
               className="absolute -right-2 -top-5 rounded-2xl border border-emerald-900/[0.07] bg-cream-50 px-4 py-3 shadow-lift sm:-right-5 sm:px-5 sm:py-4 lg:-right-8"
             >
-              <p className="font-display text-fluid-h3 font-semibold text-emerald-800">4+</p>
-              <p className="text-fluid-xs font-medium text-charcoal-500">Cities covered</p>
+              <p className="font-display text-fluid-h3 font-semibold text-emerald-800">
+                {copy.statValue}
+              </p>
+              <p className="text-fluid-xs font-medium text-charcoal-500">{copy.statLabel}</p>
             </Reveal>
           </div>
 
@@ -73,24 +77,15 @@ export function About() {
             <SectionHeading
               id="about-heading"
               align="left"
-              eyebrow="About Care Crew Maid"
-              title="More than domestic help. It's care you can trust."
+              eyebrow={copy.eyebrow}
+              title={copy.title}
               className="max-w-none"
             />
 
             <Reveal delay={0.1} className="mt-6 space-y-4 text-fluid-base text-charcoal-500">
-              <p>
-                Care Crew Maid connects families and businesses across Pakistan with professional
-                domestic staff. We started because hiring household help usually means relying on
-                word of mouth and hoping for the best — with no way to check who you are letting
-                into your home.
-              </p>
-              <p>
-                We do that checking for you. Every person we recommend has been interviewed,
-                identity-verified and briefed on how to work respectfully inside a family home. And
-                we stay reachable afterwards, because a placement is the beginning of the
-                relationship, not the end of it.
-              </p>
+              {(copy.paragraphs || []).map((paragraph, index) => (
+                <p key={index}>{paragraph}</p>
+              ))}
             </Reveal>
 
             {/* Values */}
@@ -113,14 +108,13 @@ export function About() {
             <Reveal delay={0.15} className="mt-8 rounded-card border-l-2 border-gold-400 bg-cream-100 p-5">
               <Quote className="h-5 w-5 text-gold-400" aria-hidden="true" />
               <p className="mt-2.5 font-display text-fluid-h4 font-medium leading-relaxed text-emerald-900">
-                We would rather tell you a match will take an extra week than send someone we would
-                not welcome into our own home.
+                {copy.quote}
               </p>
             </Reveal>
 
             <Reveal delay={0.2} className="mt-8">
               <Button size="lg" icon={ArrowRight} onClick={() => openBooking()}>
-                Find Staff
+                {copy.cta}
               </Button>
             </Reveal>
           </div>

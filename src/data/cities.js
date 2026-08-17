@@ -2,7 +2,7 @@
  * Cities served. Add a new object here and it appears everywhere —
  * the cities grid, the booking form dropdown and the footer.
  */
-export const cities = [
+export const defaultCities = [
   {
     id: 'islamabad',
     name: 'Islamabad',
@@ -31,9 +31,27 @@ export const cities = [
     areas: ['Clifton', 'DHA', 'Gulshan-e-Iqbal', 'PECHS', 'North Nazimabad'],
     featured: true,
   },
-];
+].map((city, index) => ({ ...city, published: true, order: index }));
+
+/* ── Live bindings ─────────────────────────────────────────── */
+
+export let cities = defaultCities;
 
 /** City names for <select> inputs, with an escape hatch. */
-export const cityOptions = [...cities.map((c) => c.name), 'Other city'];
+export let cityOptions = buildCityOptions(cities);
+
+export function applyCities(stored) {
+  const source = Array.isArray(stored) && stored.length ? stored : defaultCities;
+  cities = source
+    .filter((city) => city.published !== false)
+    .slice()
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  cityOptions = buildCityOptions(cities);
+  return cities;
+}
+
+function buildCityOptions(list) {
+  return [...list.map((c) => c.name), 'Other city'];
+}
 
 export default cities;

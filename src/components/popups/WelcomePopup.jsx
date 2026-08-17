@@ -4,6 +4,7 @@ import { X, ArrowRight, MessageCircle, Sparkles } from 'lucide-react';
 import { useUI } from '../../context/UIProvider';
 import { useSessionOnce, usePrefersReducedMotion, useScrollY } from '../../hooks';
 import { whatsappMessages } from '../../config/business';
+import { settings } from '../../config/settings';
 import { openWhatsApp } from '../../utils/whatsapp';
 import { Button } from '../ui/Button';
 import { EASE } from '../../utils/motion';
@@ -19,7 +20,13 @@ import { EASE } from '../../utils/motion';
  * past the hero. Without the scroll gate it lands on top of the hero's
  * own CTAs, which is exactly the kind of popup everyone hates.
  */
-export function WelcomePopup({ delay = 9000, afterScroll = 600 }) {
+export function WelcomePopup(props) {
+  // Timings and copy come from the admin panel; the props remain as an
+  // override so the component can still be dropped in elsewhere.
+  const config = settings.popups?.welcome || {};
+  const delay = props.delay ?? config.delay ?? 9000;
+  const afterScroll = props.afterScroll ?? config.afterScroll ?? 600;
+
   const [shown, markShown] = useSessionOnce('ccm_welcome_shown');
   const [waited, setWaited] = useState(false);
   const [open, setOpen] = useState(false);
@@ -69,17 +76,15 @@ export function WelcomePopup({ delay = 9000, afterScroll = 600 }) {
           <div className="bg-emerald-900 px-5 pb-8 pt-5">
             <span className="inline-flex items-center gap-1.5 rounded-pill bg-gold-300/15 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-gold-200">
               <Sparkles className="h-3 w-3" aria-hidden="true" />
-              Care Crew
+              {config.badge}
             </span>
             <h2 className="mt-3 pr-6 font-display text-fluid-h4 font-semibold text-cream-50">
-              Looking for a reliable maid?
+              {config.title}
             </h2>
           </div>
 
           <div className="-mt-4 rounded-t-panel bg-cream-50 px-5 pb-5 pt-5">
-            <p className="text-fluid-sm text-charcoal-500">
-              Tell us what you need and we will come back with staff who fit — usually the same day.
-            </p>
+            <p className="text-fluid-sm text-charcoal-500">{config.body}</p>
 
             <div className="mt-4 space-y-2.5">
               <Button
@@ -91,7 +96,7 @@ export function WelcomePopup({ delay = 9000, afterScroll = 600 }) {
                   openBooking();
                 }}
               >
-                Book a Maid
+                {config.primaryCta}
               </Button>
               <Button
                 fullWidth
@@ -104,7 +109,7 @@ export function WelcomePopup({ delay = 9000, afterScroll = 600 }) {
                   openWhatsApp(whatsappMessages.general);
                 }}
               >
-                WhatsApp Us
+                {config.whatsappCta}
               </Button>
             </div>
 
@@ -113,7 +118,7 @@ export function WelcomePopup({ delay = 9000, afterScroll = 600 }) {
               onClick={dismiss}
               className="mt-3 w-full text-center text-fluid-xs text-charcoal-400 transition-colors hover:text-charcoal-600"
             >
-              Not right now
+              {config.dismissLabel}
             </button>
           </div>
         </motion.aside>

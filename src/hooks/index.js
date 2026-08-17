@@ -19,9 +19,29 @@ export function useMediaQuery(query) {
   return matches;
 }
 
-/** True when the visitor has asked the OS to reduce motion. */
-export const usePrefersReducedMotion = () =>
-  useMediaQuery('(prefers-reduced-motion: reduce)');
+/**
+ * True when the visitor has asked the OS to reduce motion, OR when the
+ * site owner has switched animation off in the admin theme manager
+ * (which sets `data-motion="off"` on <html>).
+ */
+export function usePrefersReducedMotion() {
+  const systemPreference = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const [themeDisabled, setThemeDisabled] = useState(
+    () => typeof document !== 'undefined' && document.documentElement.dataset.motion === 'off'
+  );
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const read = () => setThemeDisabled(root.dataset.motion === 'off');
+    read();
+    // The theme can be applied after mount (Firestore load, live preview).
+    const observer = new MutationObserver(read);
+    observer.observe(root, { attributes: true, attributeFilter: ['data-motion'] });
+    return () => observer.disconnect();
+  }, []);
+
+  return systemPreference || themeDisabled;
+}
 
 /** True on desktop-sized pointers — used to gate the custom cursor. */
 export const useIsDesktop = () =>

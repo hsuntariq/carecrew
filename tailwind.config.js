@@ -1,6 +1,20 @@
+/**
+ * Builds `{ 500: 'rgb(var(--c-name-500) / <alpha-value>)', … }` for a scale.
+ * Declaring the stops explicitly (rather than generating them) keeps the
+ * class names Tailwind can see identical to what the JIT scanner expects.
+ */
+const ramp = (name, stops) =>
+  Object.fromEntries(stops.map((stop) => [stop, `rgb(var(--c-${name}-${stop}) / <alpha-value>)`]));
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
+  /**
+   * Class-based so the ADMIN panel can offer a dark-mode switch without
+   * the public marketing site ever following the visitor's OS setting —
+   * the public site is deliberately light-only.
+   */
+  darkMode: 'class',
   theme: {
     // Full breakpoint ladder: 360px phones -> ultrawide desktops.
     screens: {
@@ -31,50 +45,30 @@ export default {
       },
     },
     extend: {
+      /**
+       * Brand colours resolve through CSS custom properties (defined in
+       * src/index.css, overwritten at runtime by src/theme/applyTheme.js).
+       * The `<alpha-value>` placeholder keeps Tailwind's opacity modifiers
+       * working — `bg-emerald-900/15` still does what it always did.
+       *
+       * The default values of those variables ARE the original palette,
+       * so nothing changes visually until the admin theme editor is used.
+       */
       colors: {
         // Deep emerald — the brand anchor.
-        emerald: {
-          50: '#EEF6F2',
-          100: '#D6EAE1',
-          200: '#AED6C5',
-          300: '#7FBCA5',
-          400: '#4E9C81',
-          500: '#2C7D63',
-          600: '#1D6350',
-          700: '#154C3E',
-          800: '#0F3A30',
-          900: '#0B2A23',
-          950: '#061A16',
-        },
+        emerald: ramp('emerald', [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]),
         // Warm neutrals.
-        cream: {
-          50: '#FDFBF7',
-          100: '#FAF6EF',
-          200: '#F4EDE1',
-          300: '#EAE0CE',
-          400: '#DCCDB2',
-        },
-        sand: '#E7DCC8',
+        cream: ramp('cream', [50, 100, 200, 300, 400]),
+        sand: 'rgb(var(--c-sand) / <alpha-value>)',
         // Subtle gold accent — used sparingly.
-        gold: {
-          200: '#EBD9AC',
-          300: '#DCC17C',
-          400: '#C9A75A',
-          500: '#B08D3F',
-          600: '#8E7031',
-        },
-        charcoal: {
-          400: '#6B7472',
-          500: '#4C5654',
-          600: '#3A4442',
-          700: '#2A3331',
-          800: '#1C2321',
-          900: '#121716',
-        },
+        gold: ramp('gold', [200, 300, 400, 500, 600]),
+        charcoal: ramp('charcoal', [400, 500, 600, 700, 800, 900]),
+        whatsapp: 'rgb(var(--c-whatsapp) / <alpha-value>)',
       },
       fontFamily: {
-        display: ['Fraunces', 'Georgia', 'Cambria', 'serif'],
-        sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+        // Full fallback stacks live inside the variables themselves.
+        display: 'var(--font-display)',
+        sans: 'var(--font-sans)',
       },
       // Fluid type — scales continuously instead of jumping at breakpoints.
       fontSize: {
@@ -93,8 +87,8 @@ export default {
         gutter: 'clamp(1.125rem, 0.8rem + 1.6vw, 2.5rem)',
       },
       borderRadius: {
-        card: '20px',
-        panel: '28px',
+        card: 'var(--radius-card)',
+        panel: 'var(--radius-panel)',
         pill: '999px',
       },
       boxShadow: {

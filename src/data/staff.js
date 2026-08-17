@@ -10,7 +10,7 @@
  * `photo: null` renders an elegant monogram avatar. Set it to a real
  * image path only when you have the staff member's consent.
  */
-export const staff = [
+export const defaultStaff = [
   {
     id: 's1',
     name: 'Maria',
@@ -95,6 +95,20 @@ export const staff = [
     photo: null,
     verified: true,
   },
-];
+].map((member, index) => ({ ...member, published: true, order: index }));
+
+/* ── Live binding ──────────────────────────────────────────── */
+
+export let staff = defaultStaff;
+
+/** Replaces the roster with the records managed in the admin panel. */
+export function applyStaff(stored) {
+  const source = Array.isArray(stored) && stored.length ? stored : defaultStaff;
+  staff = source
+    .filter((member) => member.published !== false)
+    .slice()
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  return staff;
+}
 
 export default staff;

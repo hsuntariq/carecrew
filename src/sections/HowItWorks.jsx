@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { steps } from '../data/content';
+import { siteCopy } from '../data/copy';
 import { useUI } from '../context/UIProvider';
 import { usePrefersReducedMotion } from '../hooks';
 import { SectionHeading } from '../components/ui/SectionHeading';
@@ -17,6 +18,7 @@ export function HowItWorks() {
   const sectionRef = useRef(null);
   const prefersReduced = usePrefersReducedMotion();
   const { openBooking } = useUI();
+  const copy = siteCopy.howItWorks;
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -45,9 +47,9 @@ export function HowItWorks() {
         <SectionHeading
           id="how-heading"
           tone="dark"
-          eyebrow="How it works"
-          title="Hiring help should not be complicated"
-          description="Four straightforward steps from your first message to reliable help at home."
+          eyebrow={copy.eyebrow}
+          title={copy.title}
+          description={copy.description}
         />
 
         <div className="relative mt-14 lg:mt-20">
@@ -109,11 +111,9 @@ export function HowItWorks() {
 
         <Reveal delay={0.15} className="mt-14 flex flex-col items-center gap-4 text-center">
           <Button size="lg" variant="gold" icon={ArrowRight} onClick={() => openBooking()}>
-            Get Started
+            {copy.cta}
           </Button>
-          <p className="text-fluid-sm text-cream-200/50">
-            Takes about a minute — no payment required to enquire.
-          </p>
+          <p className="text-fluid-sm text-cream-200/50">{copy.note}</p>
         </Reveal>
       </div>
     </section>

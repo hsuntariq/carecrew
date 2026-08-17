@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { MapPin, Clock, Languages, BadgeCheck, ArrowUpRight } from 'lucide-react';
 import { staff } from '../data/staff';
+import { siteCopy } from '../data/copy';
 import { useUI } from '../context/UIProvider';
 import { usePrefersReducedMotion } from '../hooks';
 import { SectionHeading } from '../components/ui/SectionHeading';
@@ -15,6 +16,7 @@ import { RevealGroup, RevealItem, Reveal } from '../components/ui/Reveal';
  */
 export function Staff() {
   const { openStaffDetail, openBooking } = useUI();
+  const copy = siteCopy.staff;
 
   return (
     <section id="staff" className="section-padding bg-cream-50" aria-labelledby="staff-heading">
@@ -23,14 +25,14 @@ export function Staff() {
           <SectionHeading
             id="staff-heading"
             align="left"
-            eyebrow="Available professionals"
-            title="Some of the people we can match you with"
-            description="A sample of the staff currently on our list. Availability changes daily — message us for current options in your area."
+            eyebrow={copy.eyebrow}
+            title={copy.title}
+            description={copy.description}
             className="max-w-2xl"
           />
           <Reveal delay={0.1} className="shrink-0">
             <Button variant="outline" icon={ArrowUpRight} onClick={() => openBooking()}>
-              Request a Match
+              {copy.cta}
             </Button>
           </Reveal>
         </div>
@@ -45,10 +47,7 @@ export function Staff() {
         </RevealGroup>
 
         <Reveal delay={0.1} className="mt-8">
-          <p className="text-center text-fluid-sm text-charcoal-400">
-            Profiles shown are examples of the roles we place. Full details, including verified
-            identity documents, are shared with you before you confirm anyone.
-          </p>
+          <p className="text-center text-fluid-sm text-charcoal-400">{copy.disclaimer}</p>
         </Reveal>
       </div>
     </section>
@@ -110,7 +109,7 @@ function StaffCard({ member, onOpen }) {
           <div className="mt-5 flex-1" />
 
           <Button variant="outline" size="sm" fullWidth onClick={onOpen}>
-            View Profile
+            {siteCopy.staff.cardCta}
           </Button>
         </div>
       </motion.div>

@@ -5,13 +5,12 @@ import { useUI } from '../context/UIProvider';
 import { usePrefersReducedMotion } from '../hooks';
 import { images } from '../config/images';
 import { businessConfig, whatsappMessages } from '../config/business';
+import { siteCopy } from '../data/copy';
 import { openWhatsApp } from '../utils/whatsapp';
 import { scrollToSection } from '../components/layout/navLinks';
 import { Button } from '../components/ui/Button';
 import { SmartImage } from '../components/ui/SmartImage';
 import { EASE } from '../utils/motion';
-
-const trustPoints = ['Verified Staff', 'Flexible Packages', 'Professional Service'];
 
 /**
  * Hero. Answers "what is this and can I trust it" above the fold, and
@@ -24,6 +23,8 @@ export function Hero() {
   const sectionRef = useRef(null);
   const prefersReduced = usePrefersReducedMotion();
   const { openBooking } = useUI();
+  const copy = siteCopy.hero;
+  const trustPoints = copy.trustPoints || [];
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -96,7 +97,7 @@ export function Hero() {
           <motion.div variants={item} className="mb-6 flex flex-wrap items-center gap-3">
             <span className="inline-flex items-center gap-2 rounded-pill border border-gold-300/25 bg-gold-300/[0.08] px-3.5 py-1.5 text-fluid-xs font-semibold text-gold-200">
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              Screened &amp; Verified Staff
+              {copy.badge}
             </span>
             <span className="inline-flex items-center gap-1.5 text-fluid-xs font-medium text-cream-200/65">
               <span className="flex" aria-hidden="true">
@@ -104,7 +105,7 @@ export function Hero() {
                   <Star key={i} className="h-3.5 w-3.5 fill-gold-300 text-gold-300" />
                 ))}
               </span>
-              Trusted by families across Pakistan
+              {copy.ratingText}
             </span>
           </motion.div>
 
@@ -113,9 +114,9 @@ export function Hero() {
             variants={item}
             className="max-w-[15ch] text-fluid-h1 font-semibold text-cream-50"
           >
-            Trusted Maid &amp; Domestic Staff Services in{' '}
+            {copy.titleLead}{' '}
             <span className="relative whitespace-nowrap text-gold-300">
-              Pakistan
+              {copy.titleHighlight}
               <svg
                 className="absolute -bottom-1 left-0 h-[0.28em] w-full text-gold-400/50"
                 viewBox="0 0 200 12"
@@ -140,8 +141,7 @@ export function Hero() {
             variants={item}
             className="mt-6 max-w-xl text-fluid-lead text-cream-200/75"
           >
-            Find reliable, professional and carefully screened domestic staff for your home or
-            workplace — full-time, part-time, live-in or live-out.
+            {copy.subtitle}
           </motion.p>
 
           {/* Trust ticks */}
@@ -159,14 +159,14 @@ export function Hero() {
           {/* CTAs */}
           <motion.div variants={item} className="mt-9 flex flex-col gap-3 xs:flex-row xs:flex-wrap">
             <Button size="lg" variant="gold" icon={ArrowRight} onClick={() => openBooking()}>
-              Book a Maid
+              {copy.ctaPrimary}
             </Button>
             <Button
               size="lg"
               variant="onDark"
               onClick={() => scrollToSection('services')}
             >
-              Explore Services
+              {copy.ctaSecondary}
             </Button>
             <Button
               size="lg"
@@ -176,15 +176,17 @@ export function Hero() {
               iconPosition="left"
               onClick={() => openWhatsApp(whatsappMessages.general)}
             >
-              WhatsApp
+              {copy.ctaWhatsapp}
             </Button>
           </motion.div>
 
           {/* Cities line */}
           <motion.p variants={item} className="mt-8 text-fluid-xs text-cream-200/45">
-            Serving{' '}
-            <span className="text-cream-200/70">{businessConfig.stats[2].value} major cities</span>{' '}
-            — Islamabad · Rawalpindi · Lahore · Karachi
+            {copy.citiesLinePrefix}{' '}
+            <span className="text-cream-200/70">
+              {businessConfig.stats?.[2]?.value ?? ''} major cities
+            </span>{' '}
+            — {copy.citiesLineSuffix}
           </motion.p>
         </motion.div>
 
@@ -203,19 +205,14 @@ export function Hero() {
                 </span>
                 <div>
                   <p className="font-display text-fluid-h4 font-semibold text-cream-50">
-                    How we vet staff
+                    {copy.card?.title}
                   </p>
-                  <p className="text-fluid-xs text-cream-200/55">Before anyone reaches your door</p>
+                  <p className="text-fluid-xs text-cream-200/55">{copy.card?.subtitle}</p>
                 </div>
               </div>
 
               <ul className="mt-6 space-y-3.5">
-                {[
-                  'In-person interview and suitability check',
-                  'CNIC and contact details verified',
-                  'Previous household experience confirmed',
-                  'Briefed on conduct, privacy and punctuality',
-                ].map((line, index) => (
+                {(copy.card?.items || []).map((line, index) => (
                   <motion.li
                     key={line}
                     initial={prefersReduced ? { opacity: 0 } : { opacity: 0, x: 16 }}
@@ -240,10 +237,10 @@ export function Hero() {
                   iconPosition="left"
                   onClick={() => openWhatsApp(whatsappMessages.general)}
                 >
-                  Ask us a question
+                  {copy.card?.cta}
                 </Button>
                 <p className="mt-3 text-center text-fluid-xs text-cream-200/45">
-                  Typically replies the same day
+                  {copy.card?.note}
                 </p>
               </div>
             </div>

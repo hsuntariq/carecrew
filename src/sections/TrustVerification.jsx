@@ -1,5 +1,6 @@
 import { ArrowRight, MessageCircle, ShieldCheck } from 'lucide-react';
 import { verificationSteps } from '../data/content';
+import { siteCopy } from '../data/copy';
 import { images } from '../config/images';
 import { useUI } from '../context/UIProvider';
 import { whatsappMessages } from '../config/business';
@@ -15,6 +16,7 @@ import { Reveal, RevealGroup, RevealItem } from '../components/ui/Reveal';
  */
 export function TrustVerification() {
   const { openBooking } = useUI();
+  const copy = siteCopy.trust;
 
   return (
     <section
@@ -52,22 +54,21 @@ export function TrustVerification() {
             <Reveal>
               <span className="inline-flex items-center gap-2 rounded-pill border border-gold-300/25 bg-gold-300/[0.08] px-3.5 py-1.5 text-fluid-xs font-bold uppercase tracking-[0.14em] text-gold-200">
                 <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                Trust &amp; verification
+                {copy.eyebrow}
               </span>
             </Reveal>
 
             <Reveal delay={0.05} as="h2" id="trust-heading" className="mt-5 text-fluid-h2 font-semibold text-cream-50">
-              Your home deserves trusted care.
+              {copy.title}
             </Reveal>
 
             <Reveal delay={0.1} as="p" className="mt-5 text-fluid-lead text-cream-200/70">
-              The hardest part of hiring domestic help is not finding someone — it is knowing
-              whether you can trust them. Here is exactly what we do before we recommend anyone.
+              {copy.description}
             </Reveal>
 
             <Reveal delay={0.15} className="mt-8 flex flex-col gap-3 xs:flex-row lg:flex-col xl:flex-row">
               <Button size="lg" variant="gold" icon={ArrowRight} onClick={() => openBooking()}>
-                Book a Maid
+                {copy.ctaPrimary}
               </Button>
               <Button
                 size="lg"
@@ -76,15 +77,12 @@ export function TrustVerification() {
                 iconPosition="left"
                 onClick={() => openWhatsApp(whatsappMessages.general)}
               >
-                Ask About Screening
+                {copy.ctaSecondary}
               </Button>
             </Reveal>
 
             <Reveal delay={0.2} className="mt-8 rounded-2xl border border-cream-50/[0.09] bg-cream-50/[0.04] p-4">
-              <p className="text-fluid-xs leading-relaxed text-cream-200/55">
-                We describe only the checks we actually carry out. If a service promises official
-                police clearance for domestic staff, ask them to show you the documentation.
-              </p>
+              <p className="text-fluid-xs leading-relaxed text-cream-200/55">{copy.note}</p>
             </Reveal>
           </div>
 

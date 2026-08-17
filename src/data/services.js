@@ -1,25 +1,19 @@
-import {
-  Home,
-  Clock,
-  ChefHat,
-  Sparkles,
-  Baby,
-  HeartHandshake,
-  Car,
-  Building2,
-} from 'lucide-react';
+import { resolveIcon } from '../lib/icons';
 import { images } from '../config/images';
 
 /**
  * Service catalogue.
- * Shape is intentionally API-ready: a future `GET /services` can
- * return exactly this structure minus the `icon` component.
+ *
+ * Icons are stored as NAMES ('Home') rather than components, because
+ * this same shape round-trips through Firestore when the catalogue is
+ * managed from the admin panel. `resolveIcon` turns the name back into
+ * a component on the way out, so components still get `service.icon`.
  */
-export const services = [
+export const defaultServices = [
   {
     id: 'full-time-maid',
     name: 'Full-Time Maid',
-    icon: Home,
+    iconName: 'Home',
     image: images.services.fullTime,
     summary: 'Reliable day-to-day household support for families who need consistent help.',
     description:
@@ -34,11 +28,13 @@ export const services = [
     options: ['Live-in', 'Live-out', '6 days a week', 'Full working day'],
     serviceType: 'Ongoing monthly placement',
     suitableFor: 'Larger families, joint families, and households that need help every day.',
+    published: true,
+    order: 0,
   },
   {
     id: 'part-time-maid',
     name: 'Part-Time Maid',
-    icon: Clock,
+    iconName: 'Clock',
     image: images.services.partTime,
     summary: 'Flexible household help arranged around the hours that suit your schedule.',
     description:
@@ -53,15 +49,17 @@ export const services = [
     options: ['2–4 hours daily', 'Morning or evening slots', 'Selected days', 'Live-out'],
     serviceType: 'Hourly or part-day placement',
     suitableFor: 'Working couples, small families and apartments.',
+    published: true,
+    order: 1,
   },
   {
     id: 'cooking-maid',
     name: 'Cooking Maid',
-    icon: ChefHat,
+    iconName: 'ChefHat',
     image: images.services.cooking,
     summary: 'Experienced kitchen staff for daily meal preparation the way your family likes it.',
     description:
-      'Domestic staff experienced in Pakistani home cooking who can prepare daily meals to your family\'s taste, manage the kitchen and keep it clean afterwards.',
+      "Domestic staff experienced in Pakistani home cooking who can prepare daily meals to your family's taste, manage the kitchen and keep it clean afterwards.",
     includes: [
       'Daily breakfast, lunch or dinner preparation',
       'Desi and continental home cooking',
@@ -72,11 +70,13 @@ export const services = [
     options: ['One meal daily', 'Two meals daily', 'Live-in cook', 'Event or guest cooking'],
     serviceType: 'Daily or monthly placement',
     suitableFor: 'Busy professionals, large families and households that host often.',
+    published: true,
+    order: 2,
   },
   {
     id: 'cleaning-services',
     name: 'Cleaning Services',
-    icon: Sparkles,
+    iconName: 'Sparkles',
     image: images.services.cleaning,
     summary: 'Deep cleaning, dusting, washing and organising — done properly.',
     description:
@@ -91,11 +91,13 @@ export const services = [
     options: ['One-off deep clean', 'Weekly clean', 'Monthly clean', 'Move-in / move-out clean'],
     serviceType: 'One-off visit or recurring schedule',
     suitableFor: 'Anyone needing a reset — before events, after renovation, or seasonally.',
+    published: true,
+    order: 3,
   },
   {
     id: 'babysitter-nanny',
     name: 'Babysitter / Nanny',
-    icon: Baby,
+    iconName: 'Baby',
     image: images.services.babysitter,
     summary: 'Patient, attentive childcare support from staff experienced with children.',
     description:
@@ -110,11 +112,13 @@ export const services = [
     options: ['Full-time nanny', 'Part-time babysitter', 'Live-in', 'Newborn support'],
     serviceType: 'Ongoing placement',
     suitableFor: 'Working parents, new parents and families with young children.',
+    published: true,
+    order: 4,
   },
   {
     id: 'elderly-care',
     name: 'Elderly Care',
-    icon: HeartHandshake,
+    iconName: 'HeartHandshake',
     image: images.services.elderly,
     summary: 'Respectful daily assistance and companionship for elderly family members.',
     description:
@@ -129,11 +133,13 @@ export const services = [
     options: ['Day attendant', 'Night attendant', 'Live-in attendant', '24-hour rotation'],
     serviceType: 'Ongoing placement',
     suitableFor: 'Families caring for elderly parents alongside work commitments.',
+    published: true,
+    order: 5,
   },
   {
     id: 'driver',
     name: 'Driver',
-    icon: Car,
+    iconName: 'Car',
     image: images.services.driver,
     summary: 'Professional drivers for family, school and daily commute transport.',
     description:
@@ -148,11 +154,13 @@ export const services = [
     options: ['Full-time driver', 'Part-time driver', 'Live-in', 'Trip-based'],
     serviceType: 'Monthly placement',
     suitableFor: 'Families, working professionals and households with school-going children.',
+    published: true,
+    order: 6,
   },
   {
     id: 'office-staff',
     name: 'Office / Commercial Staff',
-    icon: Building2,
+    iconName: 'Building2',
     image: images.services.office,
     summary: 'Support and cleaning staff for offices, clinics and commercial spaces.',
     description:
@@ -167,14 +175,41 @@ export const services = [
     options: ['Morning shift', 'Full business day', 'Multiple staff', 'Weekend cover'],
     serviceType: 'Monthly contract',
     suitableFor: 'Offices, clinics, salons, showrooms and small businesses.',
+    published: true,
+    order: 7,
   },
 ];
 
+/** Attaches the resolved icon component to a stored service record. */
+const hydrateService = (service) => ({ ...service, icon: resolveIcon(service.iconName) });
+
+/* ── Live bindings ───────────────────────────────────────────
+   Reassigned by applyServices() once Firestore content arrives.
+   Consumers import these directly and read them at render time,
+   so they always see the current catalogue.
+   ──────────────────────────────────────────────────────────── */
+
+export let services = defaultServices.map(hydrateService);
+
 /** Options shown in the booking form's first step. */
-export const bookingServiceOptions = [
-  ...services.map((s) => ({ id: s.id, name: s.name, icon: s.icon })),
-  { id: 'other', name: 'Something Else', icon: Sparkles },
-];
+export let bookingServiceOptions = buildBookingOptions(services);
+
+export function applyServices(stored) {
+  const source = Array.isArray(stored) && stored.length ? stored : defaultServices;
+  services = source
+    .filter((service) => service.published !== false)
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+    .map(hydrateService);
+  bookingServiceOptions = buildBookingOptions(services);
+  return services;
+}
+
+function buildBookingOptions(list) {
+  return [
+    ...list.map((s) => ({ id: s.id, name: s.name, icon: s.icon })),
+    { id: 'other', name: 'Something Else', icon: resolveIcon('Sparkles') },
+  ];
+}
 
 export const getServiceById = (id) => services.find((s) => s.id === id) || null;
 

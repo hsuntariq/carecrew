@@ -1,12 +1,13 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, Phone } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { useScrollY, useActiveSection, usePrefersReducedMotion } from '../../hooks';
 import { useUI } from '../../context/UIProvider';
-import { navLinks, navSectionIds, scrollToSection } from './navLinks';
+import { getNavLinks, scrollToSection } from './navLinks';
 import { telHref } from '../../utils/whatsapp';
 import { businessConfig } from '../../config/business';
+import { siteCopy } from '../../data/copy';
 import { Logo } from './Logo';
 import { Button } from '../ui/Button';
 import { MobileMenu } from './MobileMenu';
@@ -19,7 +20,12 @@ import { MobileMenu } from './MobileMenu';
 export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const scrollY = useScrollY();
-  const activeSection = useActiveSection(navSectionIds);
+  // Hidden sections drop out of the nav, so scroll-spy must watch the
+  // same filtered list. Memoised — useActiveSection re-subscribes on
+  // every identity change.
+  const links = useMemo(() => getNavLinks(), []);
+  const sectionIds = useMemo(() => links.map((link) => link.id), [links]);
+  const activeSection = useActiveSection(sectionIds);
   const prefersReduced = usePrefersReducedMotion();
   const { openBooking } = useUI();
 
@@ -64,7 +70,7 @@ export function Navbar() {
 
           {/* ── Desktop links ─────────────────────────────── */}
           <ul className="hidden items-center lg:flex">
-            {navLinks.map((link) => {
+            {links.map((link) => {
               const isActive = activeSection === link.id;
               return (
                 <li key={link.id} className="relative">
@@ -126,7 +132,7 @@ export function Navbar() {
               onClick={() => openBooking()}
               className="px-5"
             >
-              Book a Maid
+              {siteCopy.hero.ctaPrimary}
             </Button>
           </div>
 

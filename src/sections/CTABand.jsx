@@ -1,6 +1,7 @@
 import { ArrowRight, MessageCircle, PhoneCall } from 'lucide-react';
 import { useUI } from '../context/UIProvider';
 import { whatsappMessages } from '../config/business';
+import { siteCopy } from '../data/copy';
 import { openWhatsApp } from '../utils/whatsapp';
 import { Button } from '../components/ui/Button';
 import { Reveal } from '../components/ui/Reveal';
@@ -8,6 +9,7 @@ import { Reveal } from '../components/ui/Reveal';
 /** Final conversion push before the contact details. */
 export function CTABand() {
   const { openBooking, openCallback } = useUI();
+  const copy = siteCopy.cta;
 
   return (
     <section className="relative overflow-hidden bg-cream-50 py-section" aria-labelledby="cta-heading">
@@ -36,16 +38,13 @@ export function CTABand() {
 
             <div className="relative mx-auto max-w-2xl">
               <h2 id="cta-heading" className="text-fluid-h2 font-semibold text-cream-50">
-                Ready for reliable help at home?
+                {copy.title}
               </h2>
-              <p className="mt-4 text-fluid-lead text-cream-200/70">
-                Tell us what you need and we will come back with staff who actually fit — usually
-                the same day you ask.
-              </p>
+              <p className="mt-4 text-fluid-lead text-cream-200/70">{copy.description}</p>
 
               <div className="mt-9 flex flex-col items-stretch justify-center gap-3 xs:flex-row xs:flex-wrap">
                 <Button size="lg" variant="gold" icon={ArrowRight} onClick={() => openBooking()}>
-                  Book a Maid
+                  {copy.primary}
                 </Button>
                 <Button
                   size="lg"
@@ -54,7 +53,7 @@ export function CTABand() {
                   iconPosition="left"
                   onClick={() => openWhatsApp(whatsappMessages.general)}
                 >
-                  WhatsApp Us
+                  {copy.whatsapp}
                 </Button>
                 <Button
                   size="lg"
@@ -63,13 +62,11 @@ export function CTABand() {
                   iconPosition="left"
                   onClick={openCallback}
                 >
-                  Request a Callback
+                  {copy.callback}
                 </Button>
               </div>
 
-              <p className="mt-6 text-fluid-xs text-cream-200/45">
-                No payment required to enquire · No obligation to hire
-              </p>
+              <p className="mt-6 text-fluid-xs text-cream-200/45">{copy.note}</p>
             </div>
           </div>
         </Reveal>

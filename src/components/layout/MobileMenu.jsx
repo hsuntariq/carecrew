@@ -5,7 +5,7 @@ import { X, Phone, MessageCircle, ArrowRight, Mail } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { useLockBodyScroll, useFocusTrap, usePrefersReducedMotion } from '../../hooks';
 import { useUI } from '../../context/UIProvider';
-import { navLinks } from './navLinks';
+import { getNavLinks } from './navLinks';
 import { businessConfig, whatsappMessages } from '../../config/business';
 import { openWhatsApp, telHref, mailHref } from '../../utils/whatsapp';
 import { Logo } from './Logo';
@@ -85,7 +85,7 @@ export function MobileMenu({ onClose, onNavigate, activeSection }) {
 
       <div className="scrollbar-slim relative flex-1 overflow-y-auto px-5 pb-8 pt-2 xs:px-6">
         <motion.ul variants={listVariants} initial="hidden" animate="show" className="space-y-0.5">
-          {navLinks.map((link, index) => (
+          {getNavLinks().map((link, index) => (
             <motion.li key={link.id} variants={itemVariants}>
               <a
                 href={`#${link.id}`}

@@ -4,6 +4,7 @@ import { Button } from '../ui/Button';
 import { useUI } from '../../context/UIProvider';
 import { useExitIntent, useSessionOnce, useIsDesktop } from '../../hooks';
 import { whatsappMessages } from '../../config/business';
+import { settings } from '../../config/settings';
 import { openWhatsApp } from '../../utils/whatsapp';
 
 /**
@@ -12,6 +13,7 @@ import { openWhatsApp } from '../../utils/whatsapp';
  * last offer of help rather than a trap.
  */
 export function ExitIntentPopup() {
+  const config = settings.popups?.exitIntent || {};
   const [shown, markShown] = useSessionOnce('ccm_exit_shown');
   const isDesktop = useIsDesktop();
   // Open state lives in the shared store so this dialog counts towards
@@ -26,7 +28,7 @@ export function ExitIntentPopup() {
       openExitIntent();
       markShown();
     },
-    { enabled: isDesktop && !shown, delay: 15000 }
+    { enabled: isDesktop && !shown, delay: config.delay ?? 15000 }
   );
 
   const open = exitIntentOpen;
@@ -40,12 +42,9 @@ export function ExitIntentPopup() {
         </span>
 
         <h2 id="exit-title" className="mt-5 text-fluid-h3 font-semibold">
-          Still looking for domestic help?
+          {config.title}
         </h2>
-        <p className="mx-auto mt-3 max-w-sm text-fluid-sm text-charcoal-500">
-          Send us your requirements before you go — there is no cost to enquire, and no obligation
-          to hire anyone we suggest.
-        </p>
+        <p className="mx-auto mt-3 max-w-sm text-fluid-sm text-charcoal-500">{config.body}</p>
 
         <div className="mt-7 space-y-2.5">
           <Button
@@ -56,7 +55,7 @@ export function ExitIntentPopup() {
               openBooking();
             }}
           >
-            Talk to Care Crew
+            {config.primaryCta}
           </Button>
 
           <div className="flex flex-col gap-2.5 xs:flex-row">
@@ -70,7 +69,7 @@ export function ExitIntentPopup() {
                 openWhatsApp(whatsappMessages.general);
               }}
             >
-              WhatsApp
+              {config.whatsappCta}
             </Button>
             <Button
               className="xs:flex-1"
@@ -82,7 +81,7 @@ export function ExitIntentPopup() {
                 openCallback();
               }}
             >
-              Call me back
+              {config.callbackCta}
             </Button>
           </div>
         </div>
@@ -92,7 +91,7 @@ export function ExitIntentPopup() {
           onClick={close}
           className="mt-4 text-fluid-xs text-charcoal-400 transition-colors hover:text-charcoal-600"
         >
-          No thanks, just browsing
+          {config.dismissLabel}
         </button>
       </div>
     </Modal>
